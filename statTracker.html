@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball Stat Tracker</title>
+
+    <style>
+        body {
+            background-color: whitesmoke;
+            font-family: Helvetica, Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+            color: darkorange;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: dimgray;
+        }
+
+        section {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px lightgray;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h2 {
+            color: black;
+            border-bottom: 2px solid darkorange;
+            padding-bottom: 4px;
+        }
+
+        #viewButtons {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        #viewButtons button {
+            font-size: 1rem;
+            padding: 10px 24px;
+        }
+
+        .statsContainer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .statBox {
+            text-align: center;
+            margin: 8px;
+        }
+
+        .statBox p {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 4px 0;
+        }
+
+        button {
+            padding: 8px 16px;
+            cursor: pointer;
+            background-color: darkorange;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin: 4px 2px;
+        }
+
+        button:hover {
+            background-color: chocolate;
+        }
+
+        #endGameBtn {
+            background-color: crimson;
+        }
+
+        #endGameBtn:hover {
+            background-color: darkred;
+        }
+
+        input,
+        select {
+            padding: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid lightgray;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: darkorange;
+            color: white;
+        }
+
+        .emptyMsg {
+            text-align: center;
+            color: gray;
+        }
+
+        #scoreboard {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            background-color: black;
+            color: white;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 4px 0;
+        }
+
+        #shotMap {
+            border: 2px dashed darkorange;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        #court {
+            width: 100%;
+            max-width: 400px;
+            cursor: crosshair;
+        }
+
+        .courtLine {
+            fill: none;
+            stroke: white;
+            stroke-width: 3;
+        }
+
+        @media (max-width: 600px) {
+            th,
+            td {
+                padding: 4px;
+                font-size: 0.8rem;
+            }
+
+            .score {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Basketball Stat Tracker</h1>
+    <p class="subtitle">Keep track of player stats and team results</p>
+
+    <div id="viewButtons">
+        <button type="button" id="statsViewBtn">View Stats</button>
+        <button type="button" id="liveViewBtn">Live Game</button>
+    </div>
+
+    <div id="statsView">
+
+        <section id="teamStats">
+            <h2>Team Stats</h2>
+
+            <div class="statsContainer">
+                <div class="statBox">
+                    <p id="totalWins">--</p>
+                    Wins
+                </div>
+
+                <div class="statBox">
+                    <p id="totalLosses">--</p>
+                    Losses
+                </div>
+
+                <div class="statBox">
+                    <p id="winPercent">--</p>
+                    Win %
+                </div>
+
+                <div class="statBox">
+                    <p id="avgScored">--</p>
+                    Avg Points Scored
+                </div>
+
+                <div class="statBox">
+                    <p id="avgAllowed">--</p>
+                    Avg Points Allowed
+                </div>
+            </div>
+        </section>
+
+        <section id="players">
+            <h2>Players</h2>
+
+            <form id="playerForm" action="#">
+                <label for="playerName">Player Name:</label>
+                <input type="text" id="playerName" placeholder="Enter player name" required>
+
+                <br><br>
+
+                <label for="jerseyNumber">Jersey Number:</label>
+                <input type="number" id="jerseyNumber" min="0" max="99" required>
+
+                <br><br>
+
+                <label for="position">Position:</label>
+                <select id="position">
+                    <option value="">--Please choose an option--</option>
+                    <option value="Guard">Guard</option>
+                    <option value="Forward">Forward</option>
+                    <option value="Center">Center</option>
+                </select>
+
+                <br><br>
+
+                <button type="submit" id="addPlayerBtn">Add Player</button>
+            </form>
+
+            <br>
+
+            <label for="playerSearch">Search Players:</label>
+            <input type="text" id="playerSearch" placeholder="Enter player name">
+            <button type="button" id="playerSearchBtn">Search</button>
+
+            <br><br>
+
+            <table id="playersTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Position</th>
+                        <th>Games</th>
+                        <th>Points</th>
+                        <th>Shots Made</th>
+                        <th>Shots Taken</th>
+                        <th>Rebounds</th>
+                        <th>Assists</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="playersTableBody">
+                </tbody>
+            </table>
+
+            <p id="noPlayersMsg" class="emptyMsg">No players added yet.</p>
+        </section>
+
+        <section id="gameHistory">
+            <h2>Game History</h2>
+
+            <label for="gameSearch">Search Games:</label>
+            <input type="text" id="gameSearch" placeholder="Enter opponent name">
+            <button type="button" id="gameSearchBtn">Search</button>
+
+            <br><br>
+
+            <label for="resultFilter">Filter:</label>
+            <select id="resultFilter">
+                <option value="all">All Games</option>
+                <option value="win">Wins</option>
+                <option value="loss">Losses</option>
+            </select>
+            <button type="button" id="filterBtn">Filter</button>
+
+            <br><br>
+
+            <table id="gamesTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Opponent</th>
+                        <th>Score</th>
+                        <th>Result</th>
+                        <th>MVP</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="gamesTableBody">
+                </tbody>
+            </table>
+
+            <p id="noGamesMsg" class="emptyMsg">No games played yet.</p>
+        </section>
+
+    </div>
+
+    <div id="liveView">
+
+        <section id="startGame">
+            <h2>Start a New Game</h2>
+
+            <form id="startGameForm" action="#">
+                <label for="opponent">Opponent:</label>
+                <input type="text" id="opponent" placeholder="Enter opponent name" required>
+
+                <br><br>
+
+                <label for="gameDate">Game Date:</label>
+                <input type="date" id="gameDate" required>
+
+                <br><br>
+
+                <button type="submit" id="startGameBtn">Start Game</button>
+            </form>
+        </section>
+
+        <section id="liveGame">
+            <h2>Live Game</h2>
+
+            <div id="scoreboard">
+                <div>
+                    Our Team
+                    <p class="score" id="liveTeamScore">0</p>
+                </div>
+
+                <div>
+                    <span id="liveQuarter">Quarter 1</span>
+                </div>
+
+                <div>
+                    <span id="liveOpponentName">Opponent</span>
+                    <p class="score" id="liveOpponentScore">0</p>
+                </div>
+            </div>
+
+            <br>
+
+            <label for="quarter">Quarter:</label>
+            <select id="quarter">
+                <option value="1">1st</option>
+                <option value="2">2nd</option>
+                <option value="3">3rd</option>
+                <option value="4">4th</option>
+                <option value="OT">OT</option>
+            </select>
+
+            <br><br>
+
+            Opponent Points:
+            <button type="button" id="oppOneBtn">+1</button>
+            <button type="button" id="oppTwoBtn">+2</button>
+            <button type="button" id="oppThreeBtn">+3</button>
+
+            <br><br>
+
+            <label for="livePlayer">Player:</label>
+            <select id="livePlayer">
+                <option value="">--Please choose a player--</option>
+            </select>
+
+            <br><br>
+
+            <button type="button" id="twoPointBtn">2 Point Shot</button>
+            <button type="button" id="threePointBtn">3 Point Shot</button>
+            <button type="button" id="freeThrowBtn">Free Throw</button>
+            <button type="button" id="reboundBtn">Rebound</button>
+            <button type="button" id="assistBtn">Assist</button>
+
+            <div id="shotMap">
+                <p>Click on the court where the shot was taken:</p>
+
+                <svg id="court" viewBox="0 0 500 470">
+                    <rect x="0" y="0" width="500" height="470" fill="burlywood"></rect>
+
+                    <rect x="170" y="0" width="160" height="190" fill="sandybrown" stroke="white" stroke-width="3"></rect>
+
+                    <circle class="courtLine" cx="250" cy="190" r="60"></circle>
+
+                    <path class="courtLine" d="M 30 0 L 30 142 A 237.5 237.5 0 0 0 470 142 L 470 0"></path>
+
+                    <line class="courtLine" x1="220" y1="40" x2="280" y2="40"></line>
+                    <circle cx="250" cy="52" r="8" fill="none" stroke="red" stroke-width="3"></circle>
+
+                    <path class="courtLine" d="M 190 470 A 60 60 0 0 1 310 470"></path>
+
+                    <rect class="courtLine" x="0" y="0" width="500" height="470"></rect>
+                </svg>
+
+                <br>
+
+                <input type="radio" id="shotMade" name="shotResult" value="made" checked>
+                <label for="shotMade">Made</label>
+
+                <input type="radio" id="shotMissed" name="shotResult" value="missed">
+                <label for="shotMissed">Missed</label>
+
+                <br><br>
+
+                <button type="button" id="saveShotBtn">Save Shot</button>
+                <button type="button" id="cancelShotBtn">Cancel</button>
+            </div>
+
+            <h3>Box Score</h3>
+
+            <table id="liveBoxScore">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Points</th>
+                        <th>Shots Made</th>
+                        <th>Shots Taken</th>
+                        <th>Rebounds</th>
+                        <th>Assists</th>
+                    </tr>
+                </thead>
+
+                <tbody id="liveBoxScoreBody">
+                </tbody>
+            </table>
+
+            <p id="noLiveStatsMsg" class="emptyMsg">No stats recorded yet.</p>
+
+            <h3>End Game</h3>
+
+            <label for="mvp">MVP:</label>
+            <select id="mvp">
+                <option value="">--Please choose a player--</option>
+            </select>
+
+            <br><br>
+
+            <button type="button" id="endGameBtn">End Game and Save</button>
+        </section>
+
+    </div>
+
+</body>
+
+</html>
