@@ -74,22 +74,15 @@
 <body>
     <h1>Basketball Stat Tracker</h1>
     <p class="subtitle">Log in to see player stats and team results</p>
-
     <section>
         <h2>Log In</h2>
-
-        <!-- Using a form with a submit button so pressing Enter also logs in -->
         <form id="loginForm" action="#">
             <label for="email">Email:</label>
             <input type="email" id="email" placeholder="Enter your email" required>
-
             <br><br>
-
             <label for="password">Password:</label>
             <input type="password" id="password" placeholder="Enter your password" required>
-
             <br><br>
-
             <button type="submit" id="log">Log In</button>
         </form>
 
@@ -113,8 +106,6 @@
 
         // Connect to Firebase
         firebase.initializeApp(firebaseConfig);
-
-        // Connect to Firestore and Authentication
         const db = firebase.firestore();
         const auth = firebase.auth();
 
@@ -127,14 +118,9 @@
             // Stop the form from reloading the page
             event.preventDefault();
             message.textContent = "";
-
             try {
                 const cred = await auth.signInWithEmailAndPassword(
                     email.value.trim(), password.value);
-
-                // Every account needs a document in the "users" collection
-                // (document ID = the user's UID) with a "role" field:
-                // "staff" or "player"
                 const userDoc = await db.collection("users").doc(cred.user.uid).get();
 
                 if (!userDoc.exists) {
@@ -142,34 +128,11 @@
                     await auth.signOut();
                     return;
                 }
-
-                // Staff and players both go to the stat tracker.
-                // The stat tracker checks the role and hides the editing tools from players.
                 window.location.href = "statTracker.html";
-
             } catch (error) {
-                console.error("Login error:", error);
-
-                // Show a message that explains what went wrong
-                if (error.code === "auth/invalid-credential" ||
-                    error.code === "auth/wrong-password" ||
-                    error.code === "auth/user-not-found" ||
-                    error.code === "auth/invalid-email") {
-                    message.textContent = "Wrong email or password.";
-                } else if (error.code === "auth/operation-not-allowed") {
-                    message.textContent = "Email/Password sign-in isn't turned on in Firebase.";
-                } else if (error.code === "permission-denied") {
-                    message.textContent = "Password was right, but Firestore blocked reading your role. Check the Firestore rules.";
-                } else if (error.code === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") {
-                    message.textContent = "The apiKey in firebaseConfig is wrong. Copy it again from Project settings.";
-                } else if (error.code === "auth/too-many-requests") {
-                    message.textContent = "Too many tries. Wait a few minutes and try again.";
-                } else {
-                    message.textContent = "Login failed: " + error.code;
-                }
+                message.textContent = "Login failed. Check your details.";
             }
         });
     </script>
 </body>
-
 </html>
